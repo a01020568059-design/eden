@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+
+// 게임 주소: GitHub Actions가 저장소 주소로 자동으로 채워요.
+// 직접 빌드할 때는 아래 기본값을 내 GitHub Pages 주소로 바꾸세요.
+def gameUrl = System.getenv('EDEN_URL') ?: 'https://YOUR-ID.github.io/eden-game/'
+
+android {
+  namespace 'com.eden.game'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'com.eden.game'
+    minSdk 24
+    targetSdk 35
+    versionCode 1
+    versionName '1.0'
+    buildConfigField 'String', 'GAME_URL', "\"${gameUrl}\""
+  }
+  signingConfigs {
+    eden { storeFile file('eden.jks'); storePassword 'edengame'; keyAlias 'eden'; keyPassword 'edengame' }
+  }
+  buildTypes {
+    release { signingConfig signingConfigs.eden; minifyEnabled false }
+    debug { signingConfig signingConfigs.eden }
+  }
+  buildFeatures { buildConfig true }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

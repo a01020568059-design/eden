@@ -1,0 +1,82 @@
+name: Eden 앱 빌드
+
+# GitHub 저장소의 Actions 탭 → 「Eden 앱 빌드」 → 「Run workflow」 를 누르면
+# 안드로이드 앱(Eden.apk)과 PC 런처 설치 파일(Eden-Setup.exe)을 만들어
+# Releases 에 올려요.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: APK 만들기
+        working-directory: apps/android
+        env:
+          EDEN_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: gradle assembleRelease --no-daemon --stacktrace
+      - run: cp apps/android/app/build/outputs/apk/release/app-release.apk Eden.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Eden.apk
+
+  pc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 런처 주소 넣기
+        working-directory: apps/pc
+        shell: bash
+        run: |
+          URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          printf "module.exports = {\n  UPDATE_URL: '%s'\n};\n" "$URL" > config.js
+          cat config.js
+      - name: 설치 파일 만들기
+        working-directory: apps/pc
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install
+          npx electron-builder --win nsis --publish never
+          cp dist/*.exe ../../Eden-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc
+          path: Eden-Setup.exe
+
+  release:
+    needs: [android, pc]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app
+          name: Eden 앱
+          body: |
+            - 안드로이드: Eden.apk 를 폰에서 받아 설치 (출처를 알 수 없는 앱 허용)
+            - PC(Windows): Eden-Setup.exe 를 받아 실행
+            게임 내용은 앱을 다시 받지 않아도 자동으로 업데이트돼요.
+          files: |
+            Eden.apk
+            Eden-Setup.exe
+          make_latest: true
