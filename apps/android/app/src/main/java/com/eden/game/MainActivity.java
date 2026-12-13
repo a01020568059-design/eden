@@ -1,5 +1,6 @@
-package com.eden.game;
 
+package com.eden.game;
+ 
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Color;
@@ -15,11 +16,11 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-
+ 
 public class MainActivity extends Activity {
   private WebView web;
   private boolean failed = false;
-
+ 
   @Override
   protected void onCreate(Bundle saved) {
     super.onCreate(saved);
@@ -38,8 +39,12 @@ public class MainActivity extends Activity {
     s.setDatabaseEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
     s.setCacheMode(WebSettings.LOAD_DEFAULT);
-    s.setLoadWithOverviewMode(true);
-    s.setUseWideViewPort(true);
+    // 화면 크기를 기기 그대로 쓰게 (확대돼서 잘리는 문제 방지)
+    s.setLoadWithOverviewMode(false);
+    s.setUseWideViewPort(false);
+    s.setSupportZoom(false);
+    s.setBuiltInZoomControls(false);
+    s.setTextZoom(100);
     s.setUserAgentString(s.getUserAgentString() + " EdenApp/1.0");
     web.setWebChromeClient(new WebChromeClient());
     web.setWebViewClient(new WebViewClient() {
@@ -52,6 +57,8 @@ public class MainActivity extends Activity {
         return true;
       }
       @Override
+      public void onPageFinished(WebView v, String url) { refit(); }
+      @Override
       public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
         if (r.isForMainFrame() && !failed) { failed = true; showOffline(); }
       }
@@ -60,7 +67,7 @@ public class MainActivity extends Activity {
     hideBars();
     if (saved != null) web.restoreState(saved); else web.loadUrl(BuildConfig.GAME_URL);
   }
-
+ 
   private void showOffline() {
     String html = "<html><body style='margin:0;background:#0b0705;color:#f0dcb5;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center'>"
       + "<div><h1 style='font-family:Georgia,serif;letter-spacing:.3em;color:#f6e3b0'>EDEN</h1>"
@@ -69,19 +76,24 @@ public class MainActivity extends Activity {
     web.loadDataWithBaseURL(BuildConfig.GAME_URL, html, "text/html", "utf-8", null);
     web.postDelayed(() -> failed = false, 1500);
   }
-
+ 
   @SuppressWarnings("deprecation")
   private void hideBars() {
     web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
       | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
       | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
   }
-
-  @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hideBars(); }
+ 
+  private void refit() {
+    // 상단바가 숨겨진 뒤 게임 화면 크기를 다시 맞춰요.
+    web.postDelayed(() -> web.evaluateJavascript("dispatchEvent(new Event('resize'))", null), 300);
+  }
+ 
+  @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) { hideBars(); refit(); } }
   @Override protected void onPause() { super.onPause(); web.onPause(); }
   @Override protected void onResume() { super.onResume(); web.onResume(); hideBars(); }
   @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
-
+ 
   @Override
   @SuppressWarnings("deprecation")
   public void onBackPressed() {
