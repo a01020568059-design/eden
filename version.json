@@ -1,9 +1,9 @@
 {
- "version": "0.12.13 (1213.0259)",
- "date": "2026-12-12T18:01:48.587Z",
+ "version": "0.12.13 (1213.1200)",
+ "date": "2026-12-13T03:00:53.106Z",
  "launcher": {
-  "version": "1.0.0",
-  "url": ""
+  "version": "1.1.0",
+  "url": "https://github.com/a01020568059-design/eden/releases/latest/download/Eden-Setup.exe"
  },
  "news": [
   {
@@ -409,8 +409,8 @@
  ],
  "files": {
   "index.html": {
-   "size": 823052,
-   "sha256": "9ba76614f9eb145120961e125f8547663bfd41e49565d1b7f03769c173fd5936"
+   "size": 824058,
+   "sha256": "c7a003ceaaa71790f147431c9f007352f5716a86f3a8a338af0dcb62d5d70df5"
   },
   "img/amber_atk.webp": {
    "size": 27582,

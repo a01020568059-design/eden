@@ -2473,9 +2473,14 @@ function bInit(){TS={tk:Date.now(),battle:1,cam:{x:480,y:300,z:1},fx:[]};try{if(
     TS._lf=now;bDraw(now);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function gfxLowCv(cv){if(cv._lw)return;cv._lw=1;try{const cx=cv.getContext("2d"),pd=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,"shadowBlur");Object.defineProperty(cx,"shadowBlur",{configurable:true,get(){return pd.get.call(this)},set(v){pd.set.call(this,v*(window.SBM==null?0:window.SBM))}})}catch(_){}}
 function gfxGoLow(cv){if(!TS||TS.low)return;const M=window.STS||{s:1},d=Math.min(1.25,(devicePixelRatio||1)*M.s);cv.width=Math.round(960*d);cv.height=Math.round(540*d);cv._d=d;gfxLowCv(cv);TS.low=1;const bt=$("#battle");if(bt)bt.classList.add("low")}
+async function scrMode(){const e=$("#scrM");if(!e)return;const A=window.edenApp;let on;
+  if(A&&A.getFullscreen){try{on=await A.getFullscreen()}catch(_){return}}else if(document.fullscreenEnabled&&APP!="android")on=!!document.fullscreenElement;else return;
+  const b=(v,l)=>`<button class="btn ${on==v?"":"g"}" data-fs="${v?1:0}" style="flex:1">${l}</button>`;
+  e.innerHTML=`<div style="margin:10px 0 2px;font-size:14px;color:var(--mut)">화면 모드${A?" · 다음 실행에도 유지돼요":""}</div><div style="display:flex;gap:8px">${b(true,"전체화면")}${b(false,"창 모드")}</div>`;
+  e.querySelectorAll("[data-fs]").forEach(x=>x.onclick=async()=>{const v=x.dataset.fs=="1";try{if(A)await A.setFullscreen(v);else if(v)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen()}catch(_){toast("전체화면으로 바꾸지 못했어요")}setTimeout(scrMode,350)})}
 function gfxP(){const q=S.gq||"auto",o=(k,l,dsc)=>`<button class="btn ${q==k?"":"g"}" style="display:block;width:100%;margin:6px 0;text-align:left" data-gq="${k}"><b>${l}</b><br><small style="color:${q==k?"#3a2410":"var(--mut)"}">${dsc}</small></button>`;
-  modal(`<h3 class="hb">그래픽 설정</h3>${o("auto","자동 (권장)","전투 첫 몇 초 동안 프레임을 재서, 끊기면 알아서 「낮음」으로 내려요."+(S.gqA?" · 지금은 「낮음」으로 내려가 있어요":""))}${o("high","높음","고해상도 · 빛 번짐 효과 전부 켜기. 좋은 PC용.")}${o("low","낮음","해상도를 낮추고 빛 번짐을 끄고 30fps로 그려요. 렉이 있으면 이걸로.")}<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="fpsT" ${PM.show?"checked":""}> 화면 구석에 프레임(fps) 표시</label>`,[["닫기",null,"btn g"]]);
-  setTimeout(()=>{const t=$("#fpsT");if(t)t.onchange=()=>{PM.show=t.checked;if(!PM.show){const m=$("#fpsM");if(m)m.remove()}}},30);
+  modal(`<h3 class="hb">그래픽 · 화면 설정</h3>${o("auto","자동 (권장)","전투 첫 몇 초 동안 프레임을 재서, 끊기면 알아서 「낮음」으로 내려요."+(S.gqA?" · 지금은 「낮음」으로 내려가 있어요":""))}${o("high","높음","고해상도 · 빛 번짐 효과 전부 켜기. 좋은 PC용.")}${o("low","낮음","해상도를 낮추고 빛 번짐을 끄고 30fps로 그려요. 렉이 있으면 이걸로.")}<div id="scrM"></div><label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="fpsT" ${PM.show?"checked":""}> 화면 구석에 프레임(fps) 표시</label>`,[["닫기",null,"btn g"]]);
+  setTimeout(()=>scrMode(),30);setTimeout(()=>{const t=$("#fpsT");if(t)t.onchange=()=>{PM.show=t.checked;if(!PM.show){const m=$("#fpsM");if(m)m.remove()}}},30);
   setTimeout(()=>document.querySelectorAll("[data-gq]").forEach(b=>b.onclick=()=>{S.gq=b.dataset.gq;if(S.gq!="auto")S.gqA=0;else S.gqA=0;save();toast("그래픽: "+({auto:"자동",high:"높음",low:"낮음"})[S.gq]+" · 다음 전투부터 적용");gfxP()}),30)}
 function bRast(u,fg){try{let h=parseFloat(fg.style.height)||fg.getBoundingClientRect().height/((window.STS||{s:1}).s||1)||120;
     if(fg.tagName=="IMG"){u._ri=timg(fg.getAttribute("src"));u._rh=h;u._rw=0;u._rfx=!u.ally}
@@ -2711,7 +2716,7 @@ function codeUse(v){S.codes=S.codes||[];if(v=="FURIOSO"&&CBT){toast("CBT에서�
   modal(`<h3 class="hb" style="color:#ff5a6a">Furioso</h3>${fig(CM.ryuenP,150)}<p>「뤼엔 (약화)」이(가) 합류했다.</p><p style="color:var(--mut);font-size:13px">파티 편성에서 넣을 수 있어요. 지령 · 해금 · 헤르메스 · 무기 교체는 그대로, 위력과 피해는 약화된 상태예요.</p>`,[["파티 편성",()=>party()],["닫기",null,"btn g"]]);return}
   toast("올바르지 않은 코드예요")}
 function menu(){modal(`<h3 class="hb">메뉴</h3><p style="color:var(--mut);margin:0">파티 편성, 소리 설정, 데이터 관리를 할 수 있어요.</p>`,
-  [["파티 편성",()=>party()],["계정",acctP,"btn g"],["피드백 보내기",()=>fbk(),"btn g"],["소리 설정",sndSet,"btn g"],["그래픽 설정",gfxP,"btn g"],["코드 입력",codeIn,"btn g"],["데이터 초기화",()=>modal(`<h3 class="hb">정말 초기화할까요?</h3><p>보유 캐릭터와 진행도가 모두 사라집니다.</p>`,[["초기화",()=>{S=def();save();lobby();toast("데이터를 초기화했어요")}],["취소",null,"btn g"]])],["타이틀로",()=>scr("title"),"btn g"],["닫기",null,"btn g"]])}
+  [["파티 편성",()=>party()],["계정",acctP,"btn g"],["피드백 보내기",()=>fbk(),"btn g"],["소리 설정",sndSet,"btn g"],["그래픽 · 화면 설정",gfxP,"btn g"],["코드 입력",codeIn,"btn g"],["데이터 초기화",()=>modal(`<h3 class="hb">정말 초기화할까요?</h3><p>보유 캐릭터와 진행도가 모두 사라집니다.</p>`,[["초기화",()=>{S=def();save();lobby();toast("데이터를 초기화했어요")}],["취소",null,"btn g"]])],["타이틀로",()=>scr("title"),"btn g"],["닫기",null,"btn g"]])}
 let DK={sel:-1,role:"전체",sort:"lv"};
 function dkInit(){if(!Array.isArray(S.decks)||S.decks.length<3)S.decks=[S.party.slice(),[],[]];if(S.dk==null)S.dk=0;S.decks[S.dk]=S.party.slice()}
 function dkSwitch(i){dkInit();S.decks[S.dk]=S.party.slice();S.dk=i;const d=(S.decks[i]||[]).filter(id=>S.own[id]);S.party=d.length?d:S.party.slice(0,1);S.decks[i]=S.party.slice();DK.sel=-1;save()}
@@ -4245,7 +4250,7 @@ stage.addEventListener("click",e=>{audioUnlock();const f=e.target.closest("[data
 addEventListener("keydown",e=>{if(e.key=="Escape"&&$("#pn").classList.contains("on"))closeP()});
 
 /* ---------- 런처: 공지 · 패치 노트 · 업데이트 확인 · 앱 설치 ---------- */
-const BUILD="1213.0259";
+const BUILD="1213.1200";
 const LN={tab:"n",sel:null,upd:null,chk:0,dk:null};
 function lnVer(){return (typeof CBT!=="undefined"&&CBT?`CBT ${CBT}`:"개발판")+` · 빌드 ${BUILD}`+(APP=="android"?" · 안드로이드 앱":"")}
 function lnList(){const L=NEWS.filter(x=>LN.tab=="p"?x.tag=="패치 노트":x.tag!="패치 노트").slice(0,12);
