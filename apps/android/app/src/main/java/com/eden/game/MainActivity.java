@@ -1,4 +1,3 @@
-
 package com.eden.game;
  
 import android.app.Activity;
